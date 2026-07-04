@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey, I Have a Question...</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts for beautiful typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFF5F5;
+            overflow: hidden;
+        }
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+        /* Soft pulsing glow for the main card */
+        .proposal-card {
+            box-shadow: 0 10px 30px rgba(244, 63, 94, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative p-4 bg-gradient-to-tr from-pink-50 via-white to-rose-50">
+
+    <!-- Background Floating Hearts Canvas -->
+    <canvas id="heartsCanvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Main Card Container -->
+    <div id="proposalCard" class="proposal-card bg-white/80 backdrop-blur-md rounded-3xl p-8 max-w-md w-full text-center border border-pink-100 relative z-10 transition-all duration-500 ease-in-out transform hover:scale-[1.01]">
+        
+        <!-- Interactive Illustration / GIF Wrapper -->
+        <div id="imageContainer" class="w-full h-48 flex items-center justify-center mb-6">
+            <!-- Cute dynamic heart container -->
+            <div class="relative w-32 h-32 flex items-center justify-center animate-bounce duration-1000">
+                <svg class="w-full h-full text-rose-400 drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="absolute text-4xl">💖</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Header Message -->
+        <h1 id="headline" class="text-3xl font-semibold text-neutral-800 mb-2">Hey there...</h1>
+        <p id="subheadline" class="cursive text-4xl text-rose-500 mb-8 mt-2">Will you be mine forever?</p>
+
+        <!-- Action Buttons -->
+        <div id="btnGroup" class="flex flex-row items-center justify-center gap-4 min-h-[64px] relative">
+            <button id="yesBtn" class="px-8 py-3 bg-rose-500 hover:bg-rose-600 text-white font-semibold rounded-full shadow-lg shadow-rose-200 transition-all duration-200 hover:scale-110 active:scale-95 z-20">
+                Yes! 💍
+            </button>
+            <button id="noBtn" class="px-8 py-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-semibold rounded-full border border-neutral-200 transition-all duration-200 z-20">
+                No
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const headline = document.getElementById('headline');
+        const subheadline = document.getElementById('subheadline');
+        const imageContainer = document.getElementById('imageContainer');
+        const proposalCard = document.getElementById('proposalCard');
+        
+        let noCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+
+        // Playful logic when they hover or click "No"
+        const phrases = [
+            "Are you sure?",
+            "Think again! 🥺",
+            "Please? Just think about it...",
+            "Don't do this to me! 💔",
+            "I will be sad...",
+            "Very very sad...",
+            "Okay, now you're just testing me 😂",
+            "Click the pink button instead!"
+        ];
+
+        function handleNoInteraction() {
+            noCount++;
+            
+            // 1. Make the YES button grow larger
+            yesScale += 0.25;
+            yesBtn.style.transform = `scale(${yesScale})`;
+            
+            // 2. Shrink the NO button slightly
+            if (noScale > 0.4) {
+                noScale -= 0.08;
+                noBtn.style.transform = `scale(${noScale})`;
+            }
+
+            // 3. Teleport the NO button to random spots if clicked multiple times
+            if (noCount >= 3) {
+                const randomX = (Math.random() - 0.5) * 200;
+                const randomY = (Math.random() - 0.5) * 150;
+                noBtn.style.position = 'relative';
+                noBtn.style.left = `${randomX}px`;
+                noBtn.style.top = `${randomY}px`;
+            }
+
+            // 4. Change the subtext to persuasive text
+            if (noCount <= phrases.length) {
+                subheadline.innerText = phrases[noCount - 1];
+            } else {
+                subheadline.innerText = "You have no choice now! 😘";
+                noBtn.style.display = 'none'; // disappear completely after too many attempts
+            }
+        }
+
+        noBtn.addEventListener('click', handleNoInteraction);
+        noBtn.addEventListener('mouseover', () => {
+            if (noCount > 1) handleNoInteraction(); // starts running away after a couple of tries
+        });
+
+        // Celebration logic when they click "Yes"
+        yesBtn.addEventListener('click', () => {
+            headline.innerText = "YAYYY! 🎉";
+            subheadline.innerText = "You made me the happiest person alive!";
+            subheadline.classList.remove('text-rose-500');
+            subheadline.classList.add('text-emerald-500');
+            
+            // Update center artwork to celebration
+            imageContainer.innerHTML = `
+                <div class="relative w-32 h-32 flex items-center justify-center animate-pulse">
+                    <span class="text-7xl">👩‍❤️‍👨</span>
+                </div>
+            `;
+            
+            // Hide the choice buttons
+            document.getElementById('btnGroup').style.display = 'none';
+            
+            // Add extra heavy heart burst animation
+            triggerBurst();
+        });
+
+        // --- BACKGROUND HEARTS ANIMATION CANVAS ---
+        const canvas = document.getElementById('heartsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let hearts = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Heart {
+            constructor(isBurst = false) {
+                this.isBurst = isBurst;
+                this.x = Math.random() * canvas.width;
+                this.y = isBurst ? canvas.height / 2 + (Math.random() - 0.5) * 200 : canvas.height + 20;
+                this.size = Math.random() * 15 + 10;
+                this.speedY = isBurst ? (Math.random() - 0.7) * 8 : -(Math.random() * 2 + 1);
+                this.speedX = isBurst ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 1.5;
+                this.opacity = 1;
+                this.fade = Math.random() * 0.01 + 0.005;
+                // Randomized soft shades of pink and rose
+                const colors = ['#f43f5e', '#fda4af', '#f472b6', '#ff85a2', '#ffb3c6'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                // Custom heart vector pathing on canvas
+                const topCurveHeight = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x, this.y, this.x - this.size / 2, this.y, this.x - this.size / 2, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x - this.size / 2, this.y + (this.size + topCurveHeight) / 2, this.x, this.y + (this.size + topCurveHeight) / 2, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x, this.y + (this.size + topCurveHeight) / 2, this.x + this.size / 2, this.y + (this.size + topCurveHeight) / 2, this.x + this.size / 2, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x + this.size / 2, this.y, this.x, this.y, this.x, this.y + topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.isBurst) {
+                    this.opacity -= 0.015;
+                } else {
+                    this.opacity -= this.fade;
+                }
+            }
+        }
+
+        function initHearts() {
+            // Steady floating background stream
+            if (hearts.length < 40 && Math.random() < 0.1) {
+                hearts.push(new Heart(false));
+            }
+        }
+
+        function triggerBurst() {
+            for (let i = 0; i < 70; i++) {
+                hearts.push(new Heart(true));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            initHearts();
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                hearts[i].update();
+                hearts[i].draw();
+                if (hearts[i].opacity <= 0) {
+                    hearts.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
